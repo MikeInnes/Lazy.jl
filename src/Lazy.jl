@@ -12,12 +12,13 @@ export @listable
 
 import Base: *, ==, +, -
 
+listable_def(f) = :($f(l1::List, ls::List...) = map($f, l1, ls...))
+
 macro listable(f)
   if typeof(f) == Expr && f.head == :tuple
-    return Expr(:block, [:(@listable $f) for f in f.args]...)
+    return Expr(:block, [listable_def(esc(f)) for f in f.args]...)
   end
-  f = esc(f)
-  :($f(l1::List, ls::List...) = map($f, l1, ls...))
+  listable_def(esc(f))
 end
 
 ########
